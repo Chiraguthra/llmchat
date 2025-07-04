@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - RAG Chatbot System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="message-circle"></i>
+                    Chat with your documents
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div id="chatMessages" class="p-3" style="height: 400px; overflow-y: auto;">
+                    <div class="text-center text-muted py-4">
+                        <i data-feather="message-square" style="width: 48px; height: 48px;"></i>
+                        <p class="mt-2">Start a conversation about your uploaded documents</p>
+                    </div>
+                </div>
+                
+                <div class="border-top p-3">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="messageInput" 
+                               placeholder="Ask a question about your documents..." 
+                               maxlength="500">
+                        <button class="btn btn-primary" type="button" id="sendButton">
+                            <i data-feather="send"></i>
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="text-success">
+                            <i data-feather="check-circle"></i>
+                        </div>
+                        <small class="text-muted">Context-aware responses</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-info">
+                            <i data-feather="search"></i>
+                        </div>
+                        <small class="text-muted">Vector similarity search</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-warning">
+                            <i data-feather="zap"></i>
+                        </div>
+                        <small class="text-muted">Self-hosted LLM</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

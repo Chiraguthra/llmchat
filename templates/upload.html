@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Documents - RAG Chatbot System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="upload"></i>
+                    Upload Documents
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Select Document</label>
+                        <input type="file" class="form-control" name="file" id="file" 
+                               accept=".pdf,.docx,.txt" required>
+                        <div class="form-text">
+                            Supported formats: PDF, DOCX, TXT. Maximum file size: 16MB.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary" id="uploadBtn">
+                            <i data-feather="upload"></i>
+                            Upload Document
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <i data-feather="arrow-left"></i>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i data-feather="info"></i>
+                    How it works
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i data-feather="upload" style="color: white;"></i>
+                        </div>
+                        <h6 class="mt-2">1. Upload</h6>
+                        <small class="text-muted">Upload your PDF, DOCX, or TXT files</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="bg-success rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i data-feather="cpu" style="color: white;"></i>
+                        </div>
+                        <h6 class="mt-2">2. Process</h6>
+                        <small class="text-muted">Documents are chunked and vectorized</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="bg-info rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i data-feather="message-circle" style="color: white;"></i>
+                        </div>
+                        <h6 class="mt-2">3. Chat</h6>
+                        <small class="text-muted">Ask questions about your documents</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('file');
+    
+    if (fileInput.files.length === 0) {
+        e.preventDefault();
+        alert('Please select a file to upload.');
+        return;
+    }
+    
+    // Show loading state
+    uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+    uploadBtn.disabled = true;
+});
+
+document.getElementById('file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const maxSize = 16 * 1024 * 1024; // 16MB
+        if (file.size > maxSize) {
+            alert('File size exceeds 16MB limit. Please select a smaller file.');
+            e.target.value = '';
+            return;
+        }
+        
+        const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Invalid file type. Please select a PDF, DOCX, or TXT file.');
+            e.target.value = '';
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}
