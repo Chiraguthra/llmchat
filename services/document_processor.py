@@ -1,18 +1,20 @@
 import os
 import logging
+import traceback
 import PyPDF2
 import docx
 from typing import List, Tuple
 from app import db
 from models import Document, DocumentChunk
 from config import Config
-from services.vector_store_simple import VectorStore
+from services.vector_store import VectorStore
 
 class DocumentProcessor:
     def __init__(self):
         self.chunk_size = Config.CHUNK_SIZE
         self.chunk_overlap = Config.CHUNK_OVERLAP
         self.vector_store = VectorStore()
+        print(f"DocumentProcessor initialized with chunk size {self.chunk_size} and overlap {self.chunk_overlap}")
     
     def process_document(self, document: Document) -> bool:
         """Process a document: extract text, chunk it, and store in vector database"""
@@ -41,6 +43,7 @@ class DocumentProcessor:
             
         except Exception as e:
             logging.error(f"Error processing document {document.filename}: {str(e)}")
+            logging.error(f"Traceback: {traceback.format_exc()}")
             return False
     
     def _extract_text(self, file_path: str, mime_type: str) -> str:

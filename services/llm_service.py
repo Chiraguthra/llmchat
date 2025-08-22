@@ -15,7 +15,11 @@ class LLMService:
         """Generate response using Ollama"""
         try:
             # Prepare the prompt with context
+            print(f"Generating response for prompt: {prompt}")
+            print(f"Using context: {context[:100] if context else 'None'}")
+            #context = None ## this is a temporary fix to avoid context being passed.. to be removed later
             full_prompt = self._prepare_prompt(prompt, context)
+            print(f"Full prompt prepared: {full_prompt[:100]}...")  # Log first 100 characters
             
             # Make request to Ollama
             response = requests.post(
@@ -29,7 +33,7 @@ class LLMService:
                         "max_tokens": 1000
                     }
                 },
-                timeout=30
+                timeout=300
             )
             
             if response.status_code == 200:
@@ -49,7 +53,7 @@ class LLMService:
     def _prepare_prompt(self, user_question: str, context: str) -> str:
         """Prepare prompt with context for RAG"""
         if context:
-            prompt = f"""You are a helpful assistant. Answer the following question based on the provided context. If the context doesn't contain relevant information, say so and provide a general response.
+            prompt = f"""You are a helpful assistant. Answer from the following context and user question:
 
 Context:
 {context}

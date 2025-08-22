@@ -31,6 +31,7 @@
                             <thead>
                                 <tr>
                                     <th>Document</th>
+                                    <th>Source</th>
                                     <th>Size</th>
                                     <th>Upload Date</th>
                                     <th>Status</th>
@@ -43,10 +44,35 @@
                                 <tr>
                                     <td>
                                         <i data-feather="file-text"></i>
-                                        {{ doc.original_filename }}
+                                        {{ doc.filename }}
+                                        {% if doc.source == 'milvus' and doc.collection_name %}
+                                            <br><small class="text-info">Collection: {{ doc.collection_name }}</small>
+                                        {% endif %}
+                                        {% if doc.source == 'milvus' and doc.preview %}
+                                            <br><small class="text-muted">{{ doc.preview }}</small>
+                                        {% endif %}
                                     </td>
-                                    <td>{{ "%.1f"|format(doc.file_size / 1024) }} KB</td>
-                                    <td>{{ doc.upload_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        {% if doc.source == 'sqlite' %}
+                                            <span class="badge bg-primary">SQLite</span>
+                                        {% elif doc.source == 'milvus' %}
+                                            <span class="badge bg-info">Milvus</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if doc.source == 'sqlite' %}
+                                            {{ "%.1f"|format(doc.file_size / 1024) }} KB
+                                        {% else %}
+                                            {{ "%.1f"|format(doc.file_size / 1024) }} KB
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if doc.upload_date %}
+                                            {{ doc.upload_date.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">Unknown</span>
+                                        {% endif %}
+                                    </td>
                                     <td>
                                         {% if doc.processed %}
                                             <span class="badge bg-success">Processed</span>
@@ -62,11 +88,15 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <button class="btn btn-sm btn-outline-danger" 
-                                                onclick="deleteDocument({{ doc.id }}, '{{ doc.original_filename }}')">
-                                            <i data-feather="trash-2"></i>
-                                            Delete
-                                        </button>
+                                        {% if doc.source == 'sqlite' %}
+                                            <button class="btn btn-sm btn-outline-danger" 
+                                                    onclick="deleteDocument({{ doc.id }}, '{{ doc.filename }}')">
+                                                <i data-feather="trash-2"></i>
+                                                Delete
+                                            </button>
+                                        {% else %}
+                                            <span class="text-muted">External</span>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -117,16 +147,68 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-6">
+                    <div class="col-4">
                         <div class="text-center">
                             <h4 class="text-primary">{{ documents|length }}</h4>
                             <small class="text-muted">Total Documents</small>
                         </div>
                     </div>
-                    <div class="col-6">
+                    <div class="col-4">
                         <div class="text-center">
                             <h4 class="text-success">{{ documents|selectattr('processed')|list|length }}</h4>
                             <small class="text-muted">Processed</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center">
+                            <h4 class="text-info">{{ documents|selectattr('source', 'equalto', 'milvus')|list|length }}</h4>
+                            <small class="text-muted">From Milvus</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">API Endpoints</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>SQLite Documents</h6>
+                                <a href="/api/documents" class="btn btn-sm btn-primary" target="_blank">View API</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Milvus Documents</h6>
+                                <a href="/api/vector-documents" class="btn btn-sm btn-info" target="_blank">View API</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>All Documents</h6>
+                                <a href="/api/all-documents" class="btn btn-sm btn-success" target="_blank">View API</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>All Collections</h6>
+                                <a href="/api/all-collections" class="btn btn-sm btn-warning" target="_blank">View API</a>
+                            </div>
                         </div>
                     </div>
                 </div>

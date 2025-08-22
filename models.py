@@ -19,13 +19,13 @@ class Document(db.Model):
 
 class DocumentChunk(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    document_id = db.Column(db.Integer, db.ForeignKey('document.id'), nullable=False)
+    document_id = db.Column(db.Integer, db.ForeignKey('document.id', ondelete='CASCADE'), nullable=False)
     chunk_index = db.Column(db.Integer, nullable=False)
     content = db.Column(db.Text, nullable=False)
     vector_id = db.Column(db.String(100), nullable=True)  # Milvus vector ID
     created_date = db.Column(db.DateTime, default=datetime.utcnow)
     
-    document = db.relationship('Document', backref=db.backref('chunks', lazy=True))
+    document = db.relationship('Document', backref=db.backref('chunks', lazy=True, cascade='all, delete-orphan'))
     
     def __repr__(self):
         return f'<DocumentChunk {self.document_id}-{self.chunk_index}>'
